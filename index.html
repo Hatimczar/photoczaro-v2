@@ -116,8 +116,10 @@
     flex-direction: column;
     gap: 20px;
     transition: opacity 0.8s var(--ease), visibility 0.8s;
+    animation: loaderFallback 0s 3s forwards; /* CSS fallback in case GSAP is slow */
   }
-  .page-loader.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+  @keyframes loaderFallback { to { opacity: 0; visibility: hidden; pointer-events: none; } }
+  .page-loader.hidden { opacity: 0; visibility: hidden; pointer-events: none; animation: none; }
   .loader-logo {
     font-family: 'Cormorant Garamond', serif;
     font-size: 28px;
@@ -260,15 +262,13 @@
   }
   .hero-title .char {
     display: inline-block;
-    transform: translateY(110%) skewY(8deg);
     transform-origin: bottom;
     will-change: transform;
   }
   .hero-title em { font-style: italic; color: var(--gold-light); }
 
-  /* GSAP-managed reveals — hidden by default */
-  .reveal { opacity: 0; transform: translateY(40px); }
-  .section-line { transform-origin: left; transform: scaleX(0); opacity: 0; }
+  /* GSAP animates FROM these states — elements visible by default as fallback */
+  .section-line { transform-origin: left; }
   .hero-tagline {
     margin-top: 32px;
     font-size: 14px;
@@ -1997,8 +1997,9 @@ window.addEventListener('load', () => {
   const titleEl = document.getElementById('hero-title');
   if (titleEl) {
     splitTitle(titleEl);
+    gsap.set('#hero-title .char', { y: '110%', skewY: 8 });
     gsap.to('#hero-title .char', {
-      translateY: '0%',
+      y: '0%',
       skewY: 0,
       duration: 1.1,
       stagger: 0.04,
@@ -2035,11 +2036,11 @@ window.addEventListener('scroll', () => {
   Object.entries(navAnchors).forEach(([id, a]) => a.classList.toggle('active', id === current));
 }, { passive: true });
 
-// ── ScrollTrigger reveals (replaces IntersectionObserver) ──
+// ── ScrollTrigger reveals ──
 document.querySelectorAll('.reveal').forEach(el => {
-  gsap.to(el, {
-    opacity: 1,
-    y: 0,
+  gsap.from(el, {
+    opacity: 0,
+    y: 40,
     duration: 1,
     ease: 'power3.out',
     scrollTrigger: { trigger: el, start: 'top 88%', toggleActions: 'play none none none' }
@@ -2047,9 +2048,9 @@ document.querySelectorAll('.reveal').forEach(el => {
 });
 
 document.querySelectorAll('.section-line').forEach(el => {
-  gsap.to(el, {
-    scaleX: 1,
-    opacity: 1,
+  gsap.from(el, {
+    scaleX: 0,
+    opacity: 0,
     duration: 1.4,
     ease: 'expo.out',
     scrollTrigger: { trigger: el, start: 'top 90%', toggleActions: 'play none none none' }
@@ -2058,15 +2059,15 @@ document.querySelectorAll('.section-line').forEach(el => {
 
 // ── Gallery grid stagger entrance ──
 ScrollTrigger.batch('.model-block', {
-  onEnter: batch => gsap.to(batch, { opacity: 1, y: 0, stagger: 0.08, duration: 0.9, ease: 'power3.out' }),
+  onEnter: batch => gsap.from(batch, { opacity: 0, y: 50, stagger: 0.08, duration: 0.9, ease: 'power3.out' }),
   start: 'top 90%'
 });
 ScrollTrigger.batch('.magazine-block', {
-  onEnter: batch => gsap.to(batch, { opacity: 1, y: 0, stagger: 0.1, duration: 0.9, ease: 'power3.out' }),
+  onEnter: batch => gsap.from(batch, { opacity: 0, y: 50, stagger: 0.1, duration: 0.9, ease: 'power3.out' }),
   start: 'top 90%'
 });
 ScrollTrigger.batch('.project-block', {
-  onEnter: batch => gsap.to(batch, { opacity: 1, y: 0, stagger: 0.12, duration: 1.0, ease: 'power3.out' }),
+  onEnter: batch => gsap.from(batch, { opacity: 0, y: 50, stagger: 0.12, duration: 1.0, ease: 'power3.out' }),
   start: 'top 88%'
 });
 
